@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+chroma_store/
+.venv/
+env/
+venv/
+*.db
+ml/models/*.pkl
+ml/models/*.joblib
+.pytest_cache/

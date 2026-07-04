@@ -1,0 +1,42 @@
+[
+  {
+    "question": "What are the visiting hours for the ICU?",
+    "ground_truth": "ICU visiting hours are restricted to 11:00 AM - 12:00 PM and 5:00 PM - 6:00 PM. Only immediate family members are allowed."
+  },
+  {
+    "question": "What happens if I cancel my appointment on the same day?",
+    "ground_truth": "If you cancel with less than 24 hours' notice, a $50 fee may be charged to your account."
+  },
+  {
+    "question": "Does the hospital have free Wi-Fi?",
+    "ground_truth": "Yes, free Wi-Fi is available. Connect to the 'Hospital-Guest' network."
+  },
+  {
+    "question": "Where can I park and how much does it cost?",
+    "ground_truth": "The main garage is on Oak Street and costs $2 per hour ($12 daily max). Valet is $15 at the main entrance."
+  },
+  {
+    "question": "Is smoking allowed outside the hospital?",
+    "ground_truth": "No, the hospital is a 100% smoke-free and tobacco-free campus, including outdoor grounds and parking garages."
+  },
+  {
+    "question": "Can I get my medical records?",
+    "ground_truth": "Yes, via the online portal or by submitting a Release of Information form. It takes 5-7 days."
+  },
+  {
+    "question": "What is the penalty for multiple no-shows?",
+    "ground_truth": "Three or more no-shows in 12 months may restrict you to same-day scheduling only."
+  },
+  {
+    "question": "Do you accept Medicare?",
+    "ground_truth": "Yes, the hospital accepts Medicare along with several other insurance plans."
+  },
+  {
+    "question": "When is dinner served for patients?",
+    "ground_truth": "Patient dinner is served at 5:30 PM."
+  },
+  {
+    "question": "Can I wear my watch during an MRI?",
+    "ground_truth": "No, you must remove all jewelry, watches, and metal objects before entering the MRI room."
+  }
+]
