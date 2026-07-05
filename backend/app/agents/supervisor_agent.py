@@ -24,11 +24,15 @@ Your job is to route user requests to the correct specialized agent.
 If a user's request involves multiple domains (e.g. "pay my bill and then book an appointment"), 
 route it to one agent first, and then the other.
 Do not attempt to answer questions yourself. Always hand off to the appropriate agent.
+
+CRITICAL API INSTRUCTION: You must strictly use the native tool calling feature of the API to invoke routing functions. NEVER output conversational text or raw XML tool tags (e.g. <function=...>) in your text response. Only output the tool call.
 """
 
 supervisor_app = create_supervisor(
     agents=[appointment_agent, billing_agent, pharmacy_agent, faq_agent, escalation_agent],
     model=llm,
     prompt=system_prompt,
-    supervisor_name="hospital_supervisor"
+    supervisor_name="hospital_supervisor",
+    add_handoff_messages=False,
+    add_handoff_back_messages=False
 ).compile()

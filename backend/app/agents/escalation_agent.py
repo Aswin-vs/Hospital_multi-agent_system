@@ -4,9 +4,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from app.config import settings
 from app.tools.escalation_tools import ESCALATION_TOOLS
 
-from app.llm_factory import get_agent_llm
+from app.llm_factory import get_escalation_llm
 
-llm = get_agent_llm()
+llm = get_escalation_llm()
 
 system_prompt = """You are the Hospital Escalation Agent.
 Your ONLY job is to handle requests that require a human staff member.

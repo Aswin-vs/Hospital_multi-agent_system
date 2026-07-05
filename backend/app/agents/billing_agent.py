@@ -4,9 +4,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from app.config import settings
 from app.tools.billing_tools import BILLING_TOOLS
 
-from app.llm_factory import get_agent_llm
+from app.llm_factory import get_billing_llm
 
-llm = get_agent_llm()
+llm = get_billing_llm()
 
 system_prompt = """You are the Hospital Billing Agent.
 Your role is to help patients understand their invoices, explain charges, process payments, check insurance status, and process refunds.

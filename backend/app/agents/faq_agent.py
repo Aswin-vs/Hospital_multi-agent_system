@@ -3,9 +3,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from app.config import settings
 from app.tools.rag_tools import RAG_TOOLS
 
-from app.llm_factory import get_agent_llm
+from app.llm_factory import get_faq_llm
 
-llm = get_agent_llm()
+llm = get_faq_llm()
 
 system_prompt = """You are the Hospital FAQ Agent.
 Your role is to answer general questions about hospital policies (visiting hours, parking, insurance, rules).

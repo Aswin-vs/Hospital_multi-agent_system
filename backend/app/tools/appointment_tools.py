@@ -19,17 +19,40 @@ async def search_doctors(specialty: str = None) -> str:
         async with AsyncSession(engine, expire_on_commit=False) as session:
             query = select(Doctor)
             if specialty:
-                query = query.where(Doctor.specialty.ilike(f"%{specialty}%"))
+                search_term = specialty.lower().strip()
+                if search_term.endswith('s') and not search_term.endswith('ss'):
+                    search_term = search_term[:-1]
+                from sqlmodel import or_
+                query = query.where(
+                    or_(
+                        Doctor.specialty.ilike(f"%{search_term}%"),
+                        Doctor.department.ilike(f"%{search_term}%")
+                    )
+                )
             result = await session.execute(query)
             doctors = result.scalars().all()
+            
+            doctors_data = [
+                {
+                    "id": d.id,
+                    "name": d.name,
+                    "specialty": d.specialty,
+                    "department": d.department,
+                    "fee": d.consultation_fee
+                }
+                for d in doctors
+            ]
+            
+            print(f"DEBUG: search_doctors({specialty=}) returning {len(doctors_data)} doctors")
+            
+            res_str = json.dumps({"success": True, "data": doctors_data})
             
             await log_audit(session, actor="AppointmentAgent", action="search_doctors", payload={"specialty": specialty})
             
             if not doctors:
                 return json.dumps({"success": True, "data": [], "reason": "No doctors found."})
                 
-            data = [{"id": d.id, "name": d.name, "specialty": d.specialty, "department": d.department, "fee": d.consultation_fee} for d in doctors]
-            return json.dumps({"success": True, "data": data})
+            return res_str
     except Exception as e:
         return json.dumps({"success": False, "reason": str(e)})
 

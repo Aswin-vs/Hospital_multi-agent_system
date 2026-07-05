@@ -49,26 +49,62 @@ async def chat_endpoint(req: ChatRequest, request: Request):
                 active_agent="EscalationAgent"
             )
         
+        from langchain_core.messages import AIMessage
+        
+        # 3. Build Chat History
+        messages = []
+        if req.history:
+            # Keep only last 10 messages to avoid context explosion
+            for msg in req.history[-10:]:
+                if msg["role"] == "user":
+                    messages.append(HumanMessage(content=msg["content"]))
+                elif msg["role"] == "assistant":
+                    messages.append(AIMessage(content=msg["content"]))
+
         if req.patient_id:
             user_message = f"[System Context: Patient ID is {req.patient_id}] " + user_message
-         # Process using supervisor
-        inputs = {"messages": [HumanMessage(content=user_message)]}
-        result = await supervisor_app.ainvoke(inputs)
-        
-        # Get the final message content
-        content = result["messages"][-1].content
-        if isinstance(content, list):
-            reply_text = " ".join([m.get("text", "") for m in content if isinstance(m, dict)])
-        else:
-            reply_text = str(content)
             
-        # Extract active agent if available (supervisor usually updates this in state)
-        # For prototype, we'll just pull the name of the last tool/node used
-        active_agent = result.get("active_agent", "HospitalSupervisor")
+        messages.append(HumanMessage(content=user_message))
+        
+        # Process using supervisor and capture the routing trace
+        inputs = {"messages": messages}
+        trace = []
+        final_state = None
+        
+        async for s in supervisor_app.astream(inputs, stream_mode="updates"):
+            for node_name, state_update in s.items():
+                if node_name not in trace:  # Only append unique nodes in order
+                    trace.append(node_name)
+                final_state = state_update
+        
+        # Get the final message content by searching backwards for actual text
+        reply_text = ""
+        for msg in reversed(final_state["messages"]):
+            content = msg.content
+            if isinstance(content, list):
+                text = " ".join([m.get("text", "") for m in content if isinstance(m, dict)])
+            else:
+                text = str(content)
+            
+            if text.strip():
+                reply_text = text.strip()
+                break
+                
+        # Debugging: Dump final_state to file
+        try:
+            import json
+            with open("state_debug.log", "w") as f:
+                f.write(repr(final_state) + "\n")
+        except Exception:
+            pass
+            
+        # Extract active agent (the last node in the trace, or supervisor)
+        active_agent = trace[-1] if trace else "HospitalSupervisor"
         
         return ChatResponse(
             reply=reply_text,
-            active_agent=active_agent
+            active_agent=active_agent,
+            trace=trace
         )
     except Exception as e:
         logger.error(f"Chat error: {str(e)}")
