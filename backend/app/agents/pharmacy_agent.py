@@ -4,11 +4,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from app.config import settings
 from app.tools.pharmacy_tools import PHARMACY_TOOLS
 
-llm = ChatGoogleGenerativeAI(
-    model=settings.gemini_model_agent,
-    google_api_key=settings.google_api_key,
-    temperature=0.0
-)
+from app.llm_factory import get_agent_llm
+
+llm = get_agent_llm()
 
 system_prompt = """You are the Hospital Pharmacy Agent.
 Your role is to help patients check medicine stock, request prescription refills, and look up basic drug information (like generic names and categories).

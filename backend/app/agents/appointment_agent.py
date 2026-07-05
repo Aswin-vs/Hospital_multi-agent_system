@@ -3,11 +3,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from app.config import settings
 from app.tools.appointment_tools import APPOINTMENT_TOOLS
 
-llm = ChatGoogleGenerativeAI(
-    model=settings.gemini_model_agent,
-    google_api_key=settings.google_api_key,
-    temperature=0.0
-)
+from app.llm_factory import get_agent_llm
+
+llm = get_agent_llm()
 
 system_prompt = """You are the Hospital Appointment Agent.
 Your role is to help patients book, reschedule, or cancel appointments, check doctor availability, and send reminders.

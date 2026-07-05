@@ -488,6 +488,29 @@ ENVIRONMENT=development
 
 ## 📜 Complete Changelog (What Has Been Done)
 
+### [2026-07-05] — Fix: Gemini API Quota Limits
+- **Agent:** Coding Agent
+- **Files Created/Modified:** `.env`
+- **Changes:**
+  - Automated tests identified that `gemini-3.5-flash` shares a global project-level quota (15-20 requests per minute) that was instantly exhausted by the multi-agent orchestration (which takes 4+ LLM calls per chat turn).
+  - Switched `GEMINI_MODEL_AGENT` and `GEMINI_MODEL_ROUTER` down to `gemini-2.5-flash` to leverage a potentially distinct/higher quota tier and unblock testing.
+
+### [2026-07-04] — Fix: Database Path Resolution Bug
+- **Agent:** Coding Agent
+- **Files Created/Modified:** `backend/app/config.py`, `.env`
+- **Changes:**
+  - Discovered that running `uvicorn` from `backend/` was creating a blank database because of relative `./hospital.db` paths.
+  - Rewrote `config.py` to calculate absolute paths dynamically based on `__file__` up to the root directory.
+  - Removed hardcoded relative paths from `.env` so `pydantic-settings` wouldn't override the absolute paths.
+
+### [2026-07-04] — Fix: Google Gemini API Key Rotation & Load Balancing
+- **Agent:** Coding Agent
+- **Files Created/Modified:** `backend/app/config.py`, `backend/app/llm_factory.py`, and all `*_agent.py` files.
+- **Changes:**
+  - Implemented automatic API key rotation and fallback logic using Langchain's `.with_fallbacks()`.
+  - Created `llm_factory.py` to parse `GOOGLE_API_KEY_LIST` and distribute rate limits across multiple keys to bypass the 15 RPM free-tier limit.
+  - Modified all 5 agents (Supervisor, Appointment, Billing, Pharmacy, FAQ) to use the centralized factory.
+
 ### [2026-07-04] — Phase 9: Frontend Streamlit MVP
 
 - **Agent:** Coding Agent

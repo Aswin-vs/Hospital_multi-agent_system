@@ -9,11 +9,9 @@ from app.agents.pharmacy_agent import pharmacy_agent
 from app.agents.faq_agent import faq_agent
 from app.agents.escalation_agent import escalation_agent
 
-llm = ChatGoogleGenerativeAI(
-    model=settings.gemini_model_agent,
-    google_api_key=settings.google_api_key,
-    temperature=0.0
-)
+from app.llm_factory import get_router_llm
+
+llm = get_router_llm()
 
 system_prompt = """You are the Central Hospital Supervisor Router.
 Your job is to route user requests to the correct specialized agent.
