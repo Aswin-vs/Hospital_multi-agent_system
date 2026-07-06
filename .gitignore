@@ -11,4 +11,3 @@ venv/
 ml/models/*.pkl
 ml/models/*.joblib
 .pytest_cache/
-APIKEY.txt

@@ -35,6 +35,31 @@ A sophisticated hospital assistant chatbot powered by 6 cooperating AI agents us
 └──────────────────┘ └──────────┘└─────────────┘ └──────────────┘
 ```
 
+## 🧠 Code & Architecture Walkthrough
+
+This project uses a highly modular design to keep the agents separated and easy to maintain. Here is how the system works behind the scenes:
+
+### 1. The Multi-Agent Router (LangGraph)
+When a user sends a message, it doesn't go straight to a generic LLM. Instead, it hits the **Supervisor Agent** (powered by LangGraph). 
+The Supervisor acts as a traffic cop. It analyzes the intent of the message and routes it to one of four specialized sub-agents:
+- **Appointment Agent:** Connects to the SQLite database to look up doctor schedules and book slots.
+- **Billing Agent:** Connects to the SQLite database to look up pending invoices and record simulated payments.
+- **Pharmacy Agent:** Connects to the database to check medicine stock levels and prices.
+- **FAQ Agent:** Uses Retrieval-Augmented Generation (RAG) to answer questions about hospital policy.
+
+*Why do this?* By splitting the AI into smaller specialized agents, we prevent "hallucinations" (the AI making things up). The Pharmacy Agent doesn't even have access to the Appointment tools, making the system much safer and more predictable.
+
+### 2. Why XGBoost for No-Show Prediction?
+When the Appointment Agent books a slot, it automatically triggers a Machine Learning model to calculate the probability that the patient will "no-show" (miss their appointment).
+- **Why XGBoost?** XGBoost (Extreme Gradient Boosting) is an industry-standard decision-tree-based algorithm. It is heavily favored over Deep Learning (Neural Networks) for this specific task because it excels at handling structured, tabular data (like age, scheduling gaps, and historical no-shows). It trains incredibly fast, requires very little parameter tuning to get great baseline results, and provides high interpretability (we can easily see *which* features impacted the score), which is crucial in healthcare administration.
+- The model was trained on synthetic data mirroring the famous Kaggle medical no-show dataset. Features like `scheduling_gap_days` and `prior_no_shows` are dynamically extracted from the database during booking and fed directly into the model inference script (`backend/app/ml/predict.py`).
+
+### 3. API Fallback System (`llm_factory.py`)
+Free-tier AI APIs (like Gemini or Groq) have strict rate limits. Because a single multi-agent conversation turn requires 3-4 LLM API calls behind the scenes (one for the router, one for the sub-agent, one for the tool evaluation), standard API keys get instantly exhausted, throwing a `429 Too Many Requests` error.
+To solve this, `llm_factory.py` implements a round-robin API key distributor using Langchain's `.with_fallbacks()` logic. If the primary model/key fails, the system instantly and silently retries with the next model/key in the `.env` file, creating a highly resilient system.
+
+---
+
 ## 🚀 Quick Setup Instructions
 
 1. **Clone the repository & enter the folder**
